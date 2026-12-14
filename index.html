@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06111e">
+<title>J.A.R.V.I.S.</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#06111e;color:#65dfff;
+ font-family:Arial,sans-serif;display:flex;align-items:center;
+ justify-content:center;text-align:center;overflow:hidden;
+}
+main{width:100%;padding:25px}
+h1{letter-spacing:9px;font-size:30px;font-weight:300}
+.sub{font-size:11px;letter-spacing:4px;color:#368eae}
+.core{
+ width:260px;height:260px;margin:55px auto 35px;
+ border:1px solid #168bc2;border-radius:50%;
+ display:grid;place-items:center;position:relative;
+ box-shadow:0 0 35px #0878aa44,inset 0 0 35px #0878aa33;
+}
+.core:before,.core:after{
+ content:"";position:absolute;border-radius:50%;
+ border:1px dashed #39cfff;
+}
+.core:before{inset:15px;animation:spin 18s linear infinite}
+.core:after{inset:38px;border-style:solid;opacity:.5}
+.center{
+ width:75px;height:75px;border-radius:50%;
+ background:#38cfff33;border:1px solid #73eaff;
+ box-shadow:0 0 35px #36cfff;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{letter-spacing:4px;font-size:12px;margin:25px}
+.line{height:1px;background:#174b66;margin:30px auto;max-width:350px}
+.info{font-size:10px;letter-spacing:2px;color:#5796ae}
+</style>
+</head>
+<body>
+<main>
+ <div class="sub">STARK INDUSTRIES</div>
+ <h1>J.A.R.V.I.S.</h1>
+ <div class="core"><div class="center"></div></div>
+ <div class="status">SYSTEM STANDBY</div>
+ <div class="sub">AWAITING YOUR COMMAND</div>
+ <div class="line"></div>
+ <div class="info">AI CORE: GEMMA 4</div>
+ <br>
+ <div class="info">VOICE SYSTEM: ONLINE</div>
+ <br>
+ <div class="info">INTERFACE VERSION 0.1</div>
+</main>
+</body>
+</html>
