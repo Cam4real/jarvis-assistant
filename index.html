@@ -1,22 +1,22 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#06111e">
 <title>J.A.R.V.I.S.</title>
+
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;min-height:100vh;background:#06111e;color:#65dfff;
  font-family:Arial,sans-serif;display:flex;align-items:center;
- justify-content:center;text-align:center;overflow:hidden;
+ justify-content:center;text-align:center;
 }
 main{width:100%;padding:25px}
 h1{letter-spacing:9px;font-size:30px;font-weight:300}
 .sub{font-size:11px;letter-spacing:4px;color:#368eae}
 .core{
- width:260px;height:260px;margin:55px auto 35px;
+ width:260px;height:260px;margin:45px auto 35px;
  border:1px solid #168bc2;border-radius:50%;
  display:grid;place-items:center;position:relative;
  box-shadow:0 0 35px #0878aa44,inset 0 0 35px #0878aa33;
@@ -34,58 +34,138 @@ h1{letter-spacing:9px;font-size:30px;font-weight:300}
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 .status{letter-spacing:4px;font-size:12px;margin:25px}
-.line{height:1px;background:#174b66;margin:30px auto;max-width:350px}
+.line{height:1px;background:#174b66;margin:25px auto;max-width:350px}
 .info{font-size:10px;letter-spacing:2px;color:#5796ae}
+button{
+ background:transparent;color:#65dfff;
+ border:1px solid #168bc2;border-radius:30px;
+ padding:15px 30px;font-size:14px;
+ letter-spacing:2px;cursor:pointer;
+ box-shadow:0 0 15px #0878aa44;
+}
+button:disabled{opacity:.5}
+#response{
+ max-width:500px;margin:25px auto;
+ color:#b4eaff;font-size:14px;line-height:1.6;
+}
 </style>
 </head>
+
 <body>
 <main>
  <div class="sub">STARK INDUSTRIES</div>
  <h1>J.A.R.V.I.S.</h1>
+
  <div class="core"><div class="center"></div></div>
- <div class="status">SYSTEM STANDBY</div>
+
+ <div class="status" id="status">SYSTEM STANDBY</div>
  <div class="sub">AWAITING YOUR COMMAND</div>
+
  <div class="line"></div>
- <div class="info">AI CORE: GEMMA 4</div>
+
+ <div class="info">AI CORE: GEMINI</div>
  <br>
  <div class="info">VOICE SYSTEM: ONLINE</div>
  <br>
- <div class="info">INTERFACE VERSION 0.1</div>
+ <div class="info">INTERFACE VERSION 0.2</div>
+
+ <div id="response"></div>
+
+ <button id="micButton">🎙 TALK TO JARVIS</button>
 </main>
- 
-<button id="micButton" style="
-  background: transparent;
-  color: #65dfff;
-  border: 1px solid #168bc2;
-  border-radius: 30px;
-  padding: 15px 30px;
-  font-size: 14px;
-  letter-spacing: 2px;
-  cursor: pointer;
-  box-shadow: 0 0 15px #0878aa44;
-">
-  🎙 TALK TO JARVIS
-</button>
 
 <script>
 const micButton = document.getElementById("micButton");
+const statusText = document.getElementById("status");
+const responseBox = document.getElementById("response");
 
-micButton.addEventListener("click", () => {
-  if ("speechSynthesis" in window) {
-    const greeting = new SpeechSynthesisUtterance(
-      "Hello, sir. JARVIS systems are online. How may I assist you?"
-    );
+const SpeechRecognition =
+ window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    greeting.lang = "en-GB";
-    greeting.rate = 0.95;
-    greeting.pitch = 0.9;
+function speak(text) {
+ const voice = new SpeechSynthesisUtterance(text);
+ voice.lang = "en-GB";
+ voice.rate = 0.95;
+ voice.pitch = 0.9;
 
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(greeting);
-  } else {
-    alert("Voice output is not supported by this browser.");
-  }
-});
+ window.speechSynthesis.cancel();
+ window.speechSynthesis.speak(voice);
+}
+
+async function sendToJarvis(message) {
+ statusText.textContent = "JARVIS IS THINKING";
+ responseBox.textContent = "";
+
+ try {
+  const result = await fetch(
+   "http://127.0.0.1:8000/chat",
+   {
+    method: "POST",
+    headers: {
+     "Content-Type": "application/json"
+    },
+    body: JSON.stringify({message: message})
+   }
+  );
+
+  if (!result.ok) {
+   throw new Error("Backend returned an error: " + result.status);
+  }
+
+  const data = await result.json();
+
+  responseBox.textContent = data.response;
+  statusText.textContent = "JARVIS ONLINE";
+
+  speak(data.response);
+
+ } catch (error) {
+  console.error(error);
+  statusText.textContent = "CONNECTION ERROR";
+  responseBox.textContent =
+   "I'm unable to reach my central systems, sir.";
+ }
+}
+
+if (!SpeechRecognition) {
+ statusText.textContent = "VOICE INPUT UNAVAILABLE";
+ micButton.disabled = true;
+} else {
+ const recognition = new SpeechRecognition();
+
+ recognition.lang = "en-GB";
+ recognition.continuous = false;
+ recognition.interimResults = false;
+
+ micButton.addEventListener("click", () => {
+  if (micButton.disabled) return;
+
+  statusText.textContent = "LISTENING";
+  micButton.disabled = true;
+
+  try {
+   recognition.start();
+  } catch (error) {
+   micButton.disabled = false;
+   statusText.textContent = "SYSTEM STANDBY";
+  }
+ });
+
+ recognition.onresult = (event) => {
+  const message = event.results[0][0].transcript;
+  responseBox.textContent = "You: " + message;
+  sendToJarvis(message);
+ };
+
+ recognition.onerror = (event) => {
+  statusText.textContent = "VOICE ERROR: " + event.error;
+  micButton.disabled = false;
+ };
+
+ recognition.onend = () => {
+  micButton.disabled = false;
+ };
+}
 </script>
 
 </body>
