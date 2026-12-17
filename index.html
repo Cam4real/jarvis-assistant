@@ -67,5 +67,26 @@ h1{letter-spacing:9px;font-size:30px;font-weight:300}
   🎙 TALK TO JARVIS
 </button>
 
+<script>
+const micButton = document.getElementById("micButton");
+
+micButton.addEventListener("click", () => {
+  if ("speechSynthesis" in window) {
+    const greeting = new SpeechSynthesisUtterance(
+      "Hello, sir. JARVIS systems are online. How may I assist you?"
+    );
+
+    greeting.lang = "en-GB";
+    greeting.rate = 0.95;
+    greeting.pitch = 0.9;
+
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(greeting);
+  } else {
+    alert("Voice output is not supported by this browser.");
+  }
+});
+</script>
+
 </body>
 </html>
